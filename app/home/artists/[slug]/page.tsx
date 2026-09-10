@@ -52,7 +52,7 @@ const ArtistPage = () => {
             ...artistData,
             events: artistData.events.map((event: Event) => ({
               ...event,
-              date: event.date.toISOString(), // Conversion en chaîne ISO
+              date: new Date(event.date).toISOString(),
             })),
           };
 
