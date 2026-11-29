@@ -2,6 +2,6 @@
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
   "installCommand": "npm ci",
-  "framework": "nextjs",
-  "nodejs": "26.x"
+  "framework": "nextjs"
 }
+
