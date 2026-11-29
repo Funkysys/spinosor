@@ -58,7 +58,13 @@ export const createAlbum = async (formData: FormData, links: JsonArray) => {
     revalidatePath("/api/albums");
     revalidatePath(`/api/albums/by-artistid`);
 
-    return album;
+    // Convertir les dates en strings pour la sérialisation
+    return {
+      ...album,
+      createdAt: album.createdAt.toISOString(),
+      updatedAt: album.updatedAt.toISOString(),
+      releaseDate: album.releaseDate.toISOString(),
+    } as any;
   } catch (error) {
     console.error("Erreur lors de la création de l'album :", error);
     throw new Error("Erreur lors de la création de l'album");

@@ -244,7 +244,16 @@ const ArtistEditPage: React.FC = () => {
           }
         }
 
-        const createdAlbum = await createAlbum(albumFormData, album.links || []);
+        const createdAlbumData = await createAlbum(albumFormData, album.links || []);
+        
+        // Convertir les dates strings en Date objects
+        const createdAlbum: Album = {
+          ...createdAlbumData,
+          createdAt: new Date(createdAlbumData.createdAt as any),
+          updatedAt: new Date(createdAlbumData.updatedAt as any),
+          releaseDate: new Date(createdAlbumData.releaseDate as any),
+        };
+        
         createdAlbums.push(createdAlbum);
       }
 
