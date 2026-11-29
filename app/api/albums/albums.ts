@@ -38,13 +38,14 @@ export const createAlbum = async (formData: FormData, links: JsonArray) => {
 
     const title = formData.get("title")?.toString();
     const artistId = formData.get("artistId")?.toString();
+    const releaseDate = formData.get("releaseDate")?.toString();
 
     const album = await prisma.album.create({
       data: {
         title: title!,
         artistId: artistId!,
         imageUrl: uploadedImageUrl!,
-        releaseDate: new Date(),
+        releaseDate: releaseDate ? new Date(releaseDate) : new Date(),
         links,
         slug: title!.toLowerCase().replace(/ /g, "-"),
       },

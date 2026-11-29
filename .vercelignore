@@ -1,0 +1,5 @@
+prisma/migrations
+*.test.ts
+*.test.tsx
+.env.local
+.env.*.local
