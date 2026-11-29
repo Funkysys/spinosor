@@ -221,6 +221,7 @@ const ArtistEditPage: React.FC = () => {
       }
 
       // Création des nouveaux albums
+      const createdAlbums: Album[] = [];
       for (const album of validNewAlbums) {
         const albumFormData = new FormData();
         albumFormData.append("title", album.title);
@@ -243,22 +244,16 @@ const ArtistEditPage: React.FC = () => {
           }
         }
 
-        await createAlbum(albumFormData, album.links || []);
+        const createdAlbum = await createAlbum(albumFormData, album.links || []);
+        createdAlbums.push(createdAlbum);
       }
 
       toast.success("Artiste mis à jour avec succès !");
 
       console.log("🔄 [handleSubmit] Invalidation du cache et rechargement...");
-      // Forcer le rafraîchissement du router pour invalider le cache côté client
-      router.refresh();
-
-      // Petit délai pour s'assurer que le cache est invalidé
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      // Recharger les données
-      await fetchArtist();
-      console.log("✅ [handleSubmit] Données rafraîchies");
-
+      // Ajouter les albums créés directement à l'état
+      setAlbumFormsUpdate((prev) => [...prev, ...createdAlbums]);
+      
       // Réinitialiser les formulaires de création
       setAlbumFormsCreation([]);
       console.log("✅ [handleSubmit] Sauvegarde terminée avec succès");
