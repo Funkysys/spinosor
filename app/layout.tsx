@@ -24,7 +24,7 @@ const belleza = Belleza({
 
 const ruda = Ruda({
   subsets: ["latin"],
-  weight: ["400", "700"], // Choisissez les poids désirés
+  weight: "400",
   variable: "--font-ruda",
 });
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { Mail } from "lucide-react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 
@@ -13,16 +12,15 @@ const Login = () => {
   return !session ? (
     <button
       onClick={onLogin("google")}
-      className="flex justify-center items-center  right-6 border px-3 py-2 rounded-lg text--600 hover:text-red-800 hover:bg-slate-300  transition-all"
+      className="flex justify-center items-center border px-6 py-2 rounded-lg text--600 hover:text-red-800 hover:bg-slate-300 text-sm transition-all"
     >
-      <Mail className="mr-3 text-sm" />
       Connection
     </button>
   ) : (
-    <div className="flex md:h-[10vh] xl:h-[5vh] justify-center items-center text-sm md:mt-0  ">
+    <div className="flex justify-center items-center text-sm">
       {session?.user?.image && (
         <Image
-          className=" w-8 h-8 mr-3 rounded-full border-2 border-gray-400 "
+          className="w-8 h-8 mr-3 rounded-full border-2 border-gray-400"
           alt="profile picture"
           src={session?.user?.image || ""}
           width={25}
@@ -32,7 +30,7 @@ const Login = () => {
 
       <button
         onClick={() => signOut({ callbackUrl: "/home/artists" })}
-        className="flex justify-center items-center mt-3 md:mt-0 right-6 border px-3 py-2 rounded-lg text--600 hover:text-red-800 hover:bg-slate-300  animate-fade-left animate-once animate-duration-[1000ms] animate-ease-in-out"
+        className="flex justify-center items-center border px-6 py-2 rounded-lg text--600 hover:text-red-800 hover:bg-slate-300 text-sm transition-all"
       >
         Deconnexion
       </button>

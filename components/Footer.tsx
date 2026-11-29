@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
-import { FaBandcamp, FaFacebook, FaInstagram } from "react-icons/fa";
+import { FaBandcamp, FaInstagram } from "react-icons/fa";
 import Login from "./Login";
 
 const Footer: React.FC = () => {
@@ -58,22 +58,19 @@ const Footer: React.FC = () => {
       aria-label="Footer"
     >
       {/* Conteneur principal du footer */}
-      <div className="flex flex-col justify-center items-center h-12 md:h-16 group-hover:h-44 md:group-hover:h-40 overflow-hidden transition-all duration-300">
-        {/* Section supérieure : Icônes sociales et lien admin */}
-        <div className="flex space-x-6">
-          {user?.role === "ADMIN" && (
-            <Link href="/admin">
-              <button className="btn-secondary py-1 px-2 mx-5 border rounded-md border-perso-yellow-one text-perso-yellow-one hover:bg-perso-yellow-two hover:text-perso-white-one text-sm md:text-md transition duration-200">
-                Admin
-              </button>
-            </Link>
-          )}
+      <div className="flex flex-col justify-center items-center h-12 md:h-16 group-hover:h-auto overflow-hidden transition-all duration-300">
+        {/* Section supérieure : Logo + Icônes sociales */}
+        <div className="flex items-center justify-center space-x-6 py-1">
+          <Link href="/" className="rounded-md overflow-hidden block">
+            <Image
+              src="/assets/images/spinosor_logo_light.jpeg"
+              alt="Spinosor Records logo"
+              width={105}
+              height={105}
+            />
+          </Link>
+          
           {[
-            {
-              href: "https://facebook.com",
-              icon: FaFacebook,
-              label: "Facebook",
-            },
             {
               href: "https://instagram.com",
               icon: FaInstagram,
@@ -90,7 +87,7 @@ const Footer: React.FC = () => {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="icon-link"
+              className="icon-link hover:text-perso-yellow-one transition duration-200"
               aria-label={label}
             >
               <Icon size={24} />
@@ -98,42 +95,25 @@ const Footer: React.FC = () => {
           ))}
         </div>
 
-        {/* Section inférieure : Logo, mentions légales, et autres */}
-        <div className="hidden group-hover:flex flex-col justify-between items-center mt-2 transition-opacity duration-300 opacity-0 group-hover:opacity-100">
-          <div className="mr-3 cursor-pointer">
-            <div className="flex items-center">
-              <Link href="/" className="rounded-md overflow-hidden block">
-                <Image
-                  src="/assets/images/spinosor_logo_light.jpeg"
-                  alt="Spinosor Records logo"
-                  width={105}
-                  height={105}
-                />
-              </Link>
-              <Link href="/home/legal">
-                <button className="btn-secondary py-1 px-2 mx-5 border rounded-md border-perso-yellow-one text-perso-yellow-one hover:bg-perso-yellow-two hover:text-perso-white-one text-sm md:text-md transition duration-200">
-                  Mentions légales
-                </button>
-              </Link>
-              <div className="ml-5 md:ml-0">
-                <Login />
-              </div>
-              {user?.role === "USER" && (
-                <Link href="/user">
-                  <button className="btn-primary">Votre Espace</button>
-                </Link>
-              )}
-            </div>
+        {/* Section inférieure : Mentions légales + Connection */}
+        <div className="hidden group-hover:flex items-center justify-center gap-4 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <Link href="/home/legal">
+            <button className="btn-secondary py-2 px-6 border rounded-md border-perso-yellow-one text-perso-yellow-one hover:bg-perso-yellow-two hover:text-perso-white-one text-sm transition duration-200">
+              Mentions légales
+            </button>
+          </Link>
+          
+          <div className="py-2 px-6">
+            <Login />
           </div>
-          <button className="md:hidden border py-1 px-2 mt-2 rounded-md border-perso-yellow-one text-perso-yellow-one hover:bg-perso-yellow-two hover:text-perso-white-one text-sm md:text-md transition duration-200">
-            Mentions légales
-          </button>
-          <div className="flex space-x-4 md:mt-0">
-            <p className="text-sm mt-2 text-center">
-              &copy; {new Date().getFullYear()} Spinosor Records. Tous droits
-              réservés.
-            </p>
-          </div>
+        </div>
+
+        {/* Copyright */}
+        <div className="hidden group-hover:flex justify-center py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <p className="text-xs text-center text-perso-white-two">
+            &copy; {new Date().getFullYear()} Spinosor Records. Tous droits
+            réservés.
+          </p>
         </div>
       </div>
     </footer>
