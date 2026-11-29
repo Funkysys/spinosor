@@ -3,6 +3,7 @@ import cloudinary from "@/lib/cloudinary";
 import prisma from "@/lib/connect";
 import { Album } from "@prisma/client";
 import { JsonArray } from "@prisma/client/runtime/library";
+import { revalidatePath } from "next/cache";
 
 export const createAlbum = async (formData: FormData, links: JsonArray) => {
   try {
@@ -50,6 +51,12 @@ export const createAlbum = async (formData: FormData, links: JsonArray) => {
         slug: title!.toLowerCase().replace(/ /g, "-"),
       },
     });
+
+    // Invalider le cache pour les routes pertinentes
+    revalidatePath("/admin/artist");
+    revalidatePath(`/admin/artist/${artistId}`);
+    revalidatePath("/api/albums");
+    revalidatePath(`/api/albums/by-artistid`);
 
     return album;
   } catch (error) {
@@ -105,6 +112,12 @@ export const updateAlbum = async (
         slug: title!.toLowerCase().replace(/ /g, "-"),
       },
     });
+
+    // Invalider le cache pour les routes pertinentes
+    revalidatePath("/admin/artist");
+    revalidatePath(`/admin/artist/${artistId}`);
+    revalidatePath("/api/albums");
+    revalidatePath(`/api/albums/by-artistid`);
 
     return album;
   } catch (error) {
