@@ -230,21 +230,10 @@ const ArtistEditPage: React.FC = () => {
           "releaseDate",
           new Date(album.releaseDate).toISOString(),
         );
+        albumFormData.append("imageUrl", album.imageUrl || "");
+        albumFormData.append("links", JSON.stringify(album.links || []));
 
-        if (album.imageUrl) {
-          if (album.imageUrl instanceof File) {
-            albumFormData.append("imageFile", album.imageUrl);
-          } else {
-            const response = await fetch(album.imageUrl);
-            const blob = await response.blob();
-            const file = new File([blob], "album-image.jpg", {
-              type: "image/jpeg",
-            });
-            albumFormData.append("imageFile", file);
-          }
-        }
-
-        const createdAlbumData = await createAlbum(albumFormData, album.links || []);
+        const createdAlbumData = await createAlbum(albumFormData);
         
         // Convertir les dates strings en Date objects
         const createdAlbum: Album = {
@@ -259,7 +248,7 @@ const ArtistEditPage: React.FC = () => {
 
       toast.success("Artiste mis à jour avec succès !");
 
-      console.log("🔄 [handleSubmit] Invalidation du cache et rechargement...");
+      console.log("🔄 [handleSubmit] Albums créés et ajoutés à l'état");
       // Ajouter les albums créés directement à l'état
       setAlbumFormsUpdate((prev) => [...prev, ...createdAlbums]);
       

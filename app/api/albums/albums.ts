@@ -5,49 +5,21 @@ import { Album } from "@prisma/client";
 import { JsonArray } from "@prisma/client/runtime/library";
 import { revalidatePath } from "next/cache";
 
-export const createAlbum = async (formData: FormData, links: JsonArray) => {
+export const createAlbum = async (formData: FormData) => {
   try {
-    const imageFile = formData.get("imageFile") as File | null;
-    console.log(
-      "Type de imageFile dans createAlbum :",
-      imageFile?.constructor.name
-    );
-
-    let uploadedImageUrl = null;
-
-    if (imageFile) {
-      const base64Image = await imageFile.arrayBuffer();
-      const buffer = Buffer.from(base64Image);
-
-      const uploadResult = await new Promise<any>((resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_stream(
-          { folder: "albums" },
-          (error, result) => {
-            if (error)
-              reject(new Error(`Cloudinary Upload Error: ${error.message}`));
-            else resolve(result);
-          }
-        );
-        uploadStream.end(buffer);
-      });
-      if (uploadResult && "secure_url" in uploadResult) {
-        uploadedImageUrl = uploadResult.secure_url;
-      } else {
-        throw new Error("Upload to Cloudinary failed.");
-      }
-    }
-
     const title = formData.get("title")?.toString();
     const artistId = formData.get("artistId")?.toString();
     const releaseDate = formData.get("releaseDate")?.toString();
+    const imageUrl = formData.get("imageUrl")?.toString();
+    const links = formData.get("links")?.toString();
 
     const album = await prisma.album.create({
       data: {
         title: title!,
         artistId: artistId!,
-        imageUrl: uploadedImageUrl!,
+        imageUrl: imageUrl!,
         releaseDate: releaseDate ? new Date(releaseDate) : new Date(),
-        links,
+        links: links ? JSON.parse(links) : [],
         slug: title!.toLowerCase().replace(/ /g, "-"),
       },
     });

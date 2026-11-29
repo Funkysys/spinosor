@@ -252,21 +252,10 @@ const ArtistList: React.FC<ArtistListProps> = ({
           "releaseDate",
           new Date(album.releaseDate).toISOString()
         );
+        albumFormData.append("imageUrl", album.imageUrl || "");
+        albumFormData.append("links", JSON.stringify(album.links || []));
 
-        if (album.imageUrl) {
-          if (album.imageUrl instanceof File) {
-            albumFormData.append("imageFile", album.imageUrl);
-          } else {
-            const response = await fetch(album.imageUrl);
-            const blob = await response.blob();
-            const file = new File([blob], "album-image.jpg", {
-              type: "image/jpeg",
-            });
-            albumFormData.append("imageFile", file);
-          }
-        }
-
-        await createAlbum(albumFormData, album.links || []);
+        await createAlbum(albumFormData);
       }
 
       // Mise à jour optimiste de l'état local avant de recharger
