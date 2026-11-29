@@ -95,13 +95,21 @@ const Footer: React.FC = () => {
           ))}
         </div>
 
-        {/* Section inférieure : Mentions légales + Connection */}
+        {/* Section inférieure : Mentions légales + Connection + Admin */}
         <div className="hidden group-hover:flex items-center justify-center gap-4 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <Link href="/home/legal">
             <button className="btn-secondary py-2 px-6 border rounded-md border-perso-yellow-one text-perso-yellow-one hover:bg-perso-yellow-two hover:text-perso-white-one text-sm transition duration-200">
               Mentions légales
             </button>
           </Link>
+          
+          {user?.role === "ADMIN" && (
+            <Link href="/admin">
+              <button className="py-2 px-6 border rounded-md border-perso-yellow-one text-perso-yellow-one hover:bg-perso-yellow-two hover:text-perso-white-one text-sm transition duration-200">
+                Admin
+              </button>
+            </Link>
+          )}
           
           <div className="py-2 px-6">
             <Login />
