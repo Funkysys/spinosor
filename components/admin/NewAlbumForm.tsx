@@ -125,12 +125,36 @@ export const NewAlbumForm: React.FC<NewAlbumFormProps> = ({
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0] || null;
-                setCurrentAlbum({ ...currentAlbum, imageUrl: file });
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  try {
+                    const uploadFormData = new FormData();
+                    uploadFormData.append("file", file);
+                    
+                    const response = await fetch("/api/upload", {
+                      method: "POST",
+                      body: uploadFormData,
+                    });
+                    
+                    if (!response.ok) {
+                      alert("Erreur lors de l'upload de l'image");
+                      return;
+                    }
+                    
+                    const data = await response.json();
+                    setCurrentAlbum({ ...currentAlbum, imageUrl: data.url });
+                  } catch (error) {
+                    console.error("Upload error:", error);
+                    alert("Erreur lors de l'upload de l'image");
+                  }
+                }
               }}
               className="w-full p-2 bg-gray-700 border border-gray-600 rounded"
             />
+            {currentAlbum.imageUrl && typeof currentAlbum.imageUrl === "string" && (
+              <p className="text-sm text-green-400 mt-1">✓ Image uploadée</p>
+            )}
           </div>
 
           {/* Liens de l'album */}
