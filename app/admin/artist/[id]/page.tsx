@@ -161,7 +161,6 @@ const ArtistEditPage: React.FC = () => {
     );
     console.log("🔗 [handleSubmit] Links actuels dans l'état:", links);
 
-    const formElement = new FormData(e.currentTarget);
     const name = formData.name;
     const genre = formData.genre;
     const videoUrl = formData.videoUrl;
@@ -201,6 +200,11 @@ const ArtistEditPage: React.FC = () => {
       if (uploadedImageUrl) {
         submitFormData.append("imageUrl", uploadedImageUrl);
       }
+
+      // Log de débogage pour la taille du payload
+      const bioSize = new Blob([bio]).size;
+      console.log("📊 [handleSubmit] Taille de la bio:", bioSize, "bytes");
+      console.log("📊 [handleSubmit] uploadedImageUrl:", uploadedImageUrl);
 
       console.log("📤 [handleSubmit] Envoi à updateArtist avec:");
       console.log("  - bio:", bio.substring(0, 50) + "...");

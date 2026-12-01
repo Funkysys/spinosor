@@ -128,25 +128,73 @@ export const NewAlbumForm: React.FC<NewAlbumFormProps> = ({
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (file) {
+                  // Vérifier la taille du fichier (max 5MB)
+                  if (file.size > 5 * 1024 * 1024) {
+                    alert("L'image est trop grosse (max 5MB). Veuillez la compresser.");
+                    return;
+                  }
+
                   try {
-                    const uploadFormData = new FormData();
-                    uploadFormData.append("file", file);
-                    
-                    const response = await fetch("/api/upload", {
-                      method: "POST",
-                      body: uploadFormData,
-                    });
-                    
-                    if (!response.ok) {
-                      alert("Erreur lors de l'upload de l'image");
-                      return;
-                    }
-                    
-                    const data = await response.json();
-                    setCurrentAlbum({ ...currentAlbum, imageUrl: data.url });
+                    // Compresser l'image avant l'upload
+                    const canvas = document.createElement("canvas");
+                    const img = new Image();
+                    img.onload = async () => {
+                      // Réduire la taille si nécessaire
+                      let width = img.width;
+                      let height = img.height;
+                      const maxDimension = 1200;
+
+                      if (width > maxDimension || height > maxDimension) {
+                        const ratio = Math.min(maxDimension / width, maxDimension / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                      }
+
+                      canvas.width = width;
+                      canvas.height = height;
+                      const ctx = canvas.getContext("2d");
+                      ctx?.drawImage(img, 0, 0, width, height);
+
+                      // Convertir en Blob avec compression
+                      canvas.toBlob(
+                        async (blob) => {
+                          if (!blob) {
+                            alert("Erreur lors de la compression de l'image");
+                            return;
+                          }
+
+                          try {
+                            const uploadFormData = new FormData();
+                            uploadFormData.append("file", blob, file.name);
+
+                            const response = await fetch("/api/upload", {
+                              method: "POST",
+                              body: uploadFormData,
+                            });
+
+                            if (!response.ok) {
+                              alert("Erreur lors de l'upload de l'image");
+                              return;
+                            }
+
+                            const data = await response.json();
+                            setCurrentAlbum({ ...currentAlbum, imageUrl: data.url });
+                          } catch (error) {
+                            console.error("Upload error:", error);
+                            alert("Erreur lors de l'upload de l'image");
+                          }
+                        },
+                        "image/jpeg",
+                        0.8 // 80% quality for JPEG
+                      );
+                    };
+                    img.onerror = () => {
+                      alert("Erreur lors du chargement de l'image");
+                    };
+                    img.src = URL.createObjectURL(file);
                   } catch (error) {
-                    console.error("Upload error:", error);
-                    alert("Erreur lors de l'upload de l'image");
+                    console.error("Image processing error:", error);
+                    alert("Erreur lors du traitement de l'image");
                   }
                 }
               }}

@@ -30,29 +30,82 @@ export const ArtistBasicInfoForm: React.FC<ArtistBasicInfoFormProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // Vérifier la taille du fichier (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert("L'image est trop grosse (max 5MB). Veuillez la compresser.");
+      return;
+    }
+
     try {
       setIsUploadingImage(true);
-      const uploadFormData = new FormData();
-      uploadFormData.append("file", file);
 
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: uploadFormData,
-      });
+      // Compresser l'image avant l'upload
+      const canvas = document.createElement("canvas");
+      const img = new Image();
+      img.onload = async () => {
+        // Réduire la taille si nécessaire
+        let width = img.width;
+        let height = img.height;
+        const maxDimension = 1200;
 
-      if (!response.ok) {
-        alert("Erreur lors de l'upload de l'image");
-        return;
-      }
+        if (width > maxDimension || height > maxDimension) {
+          const ratio = Math.min(maxDimension / width, maxDimension / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
 
-      const data = await response.json();
-      setUploadedImageUrl(data.url);
-      onChange("imageUrl", data.url);
-      onImageUrlChange?.(data.url);
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx?.drawImage(img, 0, 0, width, height);
+
+        // Convertir en Blob avec compression
+        canvas.toBlob(
+          async (blob) => {
+            if (!blob) {
+              alert("Erreur lors de la compression de l'image");
+              setIsUploadingImage(false);
+              return;
+            }
+
+            try {
+              const uploadFormData = new FormData();
+              uploadFormData.append("file", blob, file.name);
+
+              const response = await fetch("/api/upload", {
+                method: "POST",
+                body: uploadFormData,
+              });
+
+              if (!response.ok) {
+                alert("Erreur lors de l'upload de l'image");
+                setIsUploadingImage(false);
+                return;
+              }
+
+              const data = await response.json();
+              setUploadedImageUrl(data.url);
+              onChange("imageUrl", data.url);
+              onImageUrlChange?.(data.url);
+            } catch (error) {
+              console.error("Upload error:", error);
+              alert("Erreur lors de l'upload de l'image");
+            } finally {
+              setIsUploadingImage(false);
+            }
+          },
+          "image/jpeg",
+          0.8 // 80% quality for JPEG
+        );
+      };
+      img.onerror = () => {
+        alert("Erreur lors du chargement de l'image");
+        setIsUploadingImage(false);
+      };
+      img.src = URL.createObjectURL(file);
     } catch (error) {
-      console.error("Upload error:", error);
-      alert("Erreur lors de l'upload de l'image");
-    } finally {
+      console.error("Image processing error:", error);
+      alert("Erreur lors du traitement de l'image");
       setIsUploadingImage(false);
     }
   };
