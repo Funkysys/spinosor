@@ -230,6 +230,37 @@ const ArtistEditPage: React.FC = () => {
       // Création des nouveaux albums
       const createdAlbums: Album[] = [];
       for (const album of validNewAlbums) {
+        let imageUrl: string | null = null;
+
+        // Si c'est un File object, l'uploader d'abord
+        if (album.imageUrl && typeof album.imageUrl === "object" && "size" in album.imageUrl) {
+          const file = album.imageUrl as File;
+          try {
+            const uploadFormData = new FormData();
+            uploadFormData.append("file", file);
+
+            const uploadResponse = await fetch("/api/upload", {
+              method: "POST",
+              body: uploadFormData,
+            });
+
+            if (uploadResponse.ok) {
+              const uploadData = await uploadResponse.json();
+              imageUrl = uploadData.url;
+            } else {
+              console.error("Erreur lors de l'upload d'image pour l'album");
+              toast.error(`Erreur lors de l'upload d'image pour "${album.title}"`);
+              continue;
+            }
+          } catch (error) {
+            console.error("Erreur lors de l'upload d'image:", error);
+            toast.error(`Erreur lors de l'upload d'image pour "${album.title}"`);
+            continue;
+          }
+        } else if (typeof album.imageUrl === "string") {
+          imageUrl = album.imageUrl;
+        }
+
         const albumFormData = new FormData();
         albumFormData.append("title", album.title);
         albumFormData.append("artistId", artist.id);
@@ -237,7 +268,7 @@ const ArtistEditPage: React.FC = () => {
           "releaseDate",
           new Date(album.releaseDate).toISOString(),
         );
-        albumFormData.append("imageUrl", album.imageUrl || "");
+        albumFormData.append("imageUrl", imageUrl || "");
         albumFormData.append("links", JSON.stringify(album.links || []));
 
         const createdAlbumData = await createAlbum(albumFormData);

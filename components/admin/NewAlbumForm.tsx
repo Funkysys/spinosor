@@ -28,8 +28,8 @@ export const NewAlbumForm: React.FC<NewAlbumFormProps> = ({
   const [tempLinks, setTempLinks] = useState<Link[]>([]);
 
   const handleAddAlbum = () => {
-    if (!currentAlbum.title || !currentAlbum.releaseDate) {
-      alert("Veuillez remplir les champs obligatoires (titre, date)");
+    if (!currentAlbum.title || !currentAlbum.releaseDate || !currentAlbum.imageUrl) {
+      alert("Veuillez remplir tous les champs obligatoires (titre, date, image)");
       return;
     }
 
@@ -112,6 +112,24 @@ export const NewAlbumForm: React.FC<NewAlbumFormProps> = ({
               }
               className="w-full p-2 bg-gray-700 border border-gray-600 rounded"
             />
+          </div>
+
+          <div>
+            <label className="block mb-1 text-sm">Image *</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setCurrentAlbum({ ...currentAlbum, imageUrl: file as any });
+                }
+              }}
+              className="w-full p-2 bg-gray-700 border border-gray-600 rounded"
+            />
+            {currentAlbum.imageUrl && typeof currentAlbum.imageUrl === "object" && (
+              <p className="text-sm text-green-400 mt-1">✓ Fichier sélectionné</p>
+            )}
           </div>
 
           {/* Liens de l'album */}
