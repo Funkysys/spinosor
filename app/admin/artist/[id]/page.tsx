@@ -36,6 +36,7 @@ const ArtistEditPage: React.FC = () => {
   const [links, setLinks] = useState<LinkType[]>([]);
   const [albumFormsUpdate, setAlbumFormsUpdate] = useState<Album[]>([]);
   const [albumFormsCreation, setAlbumFormsCreation] = useState<AlbumData[]>([]);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
 
   // États pour les champs du formulaire de base
   const [formData, setFormData] = useState({
@@ -122,6 +123,9 @@ const ArtistEditPage: React.FC = () => {
         foundArtist.albums?.length || 0,
       );
 
+      // Réinitialiser l'image uploadée
+      setUploadedImageUrl(null);
+
       // Incrémenter la clé pour forcer le re-render du formulaire
       setFormKey((prev) => prev + 1);
       console.log(
@@ -160,7 +164,6 @@ const ArtistEditPage: React.FC = () => {
     const formElement = new FormData(e.currentTarget);
     const name = formData.name;
     const genre = formData.genre;
-    const imageFile = formElement.get("imageUrl") as File;
     const videoUrl = formData.videoUrl;
     const codePlayer = formData.codePlayer;
     const urlPlayer = formData.urlPlayer;
@@ -194,9 +197,9 @@ const ArtistEditPage: React.FC = () => {
       submitFormData.append("codePlayer", codePlayer);
       submitFormData.append("urlPlayer", urlPlayer);
 
-      // Ajouter le fichier image si présent
-      if (imageFile && imageFile.size > 0) {
-        submitFormData.append("imageUrl", imageFile);
+      // Ajouter l'URL d'image uploadée si elle existe
+      if (uploadedImageUrl) {
+        submitFormData.append("imageUrl", uploadedImageUrl);
       }
 
       console.log("📤 [handleSubmit] Envoi à updateArtist avec:");
@@ -254,6 +257,7 @@ const ArtistEditPage: React.FC = () => {
       
       // Réinitialiser les formulaires de création
       setAlbumFormsCreation([]);
+      setUploadedImageUrl(null);
       console.log("✅ [handleSubmit] Sauvegarde terminée avec succès");
     } catch (error) {
       console.error("❌ [handleSubmit] Erreur lors de la mise à jour:", error);
@@ -339,6 +343,7 @@ const ArtistEditPage: React.FC = () => {
             onChange={(field, value) =>
               setFormData((prev) => ({ ...prev, [field]: value }))
             }
+            onImageUrlChange={setUploadedImageUrl}
           />
 
           <ArtistBioEditor bio={bio} onBioChange={setBio} />

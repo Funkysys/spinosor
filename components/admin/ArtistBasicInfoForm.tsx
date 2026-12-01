@@ -2,6 +2,7 @@
 
 import { Artist } from "@prisma/client";
 import Image from "next/image";
+import { useState } from "react";
 
 interface ArtistBasicInfoFormProps {
   artist: Artist;
@@ -13,13 +14,49 @@ interface ArtistBasicInfoFormProps {
     urlPlayer: string;
   };
   onChange: (field: string, value: string) => void;
+  onImageUrlChange?: (url: string) => void;
 }
 
 export const ArtistBasicInfoForm: React.FC<ArtistBasicInfoFormProps> = ({
   artist,
   formData,
   onChange,
+  onImageUrlChange,
 }) => {
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploadingImage(true);
+      const uploadFormData = new FormData();
+      uploadFormData.append("file", file);
+
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: uploadFormData,
+      });
+
+      if (!response.ok) {
+        alert("Erreur lors de l'upload de l'image");
+        return;
+      }
+
+      const data = await response.json();
+      setUploadedImageUrl(data.url);
+      onChange("imageUrl", data.url);
+      onImageUrlChange?.(data.url);
+    } catch (error) {
+      console.error("Upload error:", error);
+      alert("Erreur lors de l'upload de l'image");
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   return (
     <div className="bg-gray-800 p-6 rounded-lg space-y-4">
       <h2 className="text-2xl font-semibold mb-4">Informations de base</h2>
@@ -66,10 +103,17 @@ export const ArtistBasicInfoForm: React.FC<ArtistBasicInfoFormProps> = ({
         <label className="block mb-2 font-semibold">Nouvelle image</label>
         <input
           type="file"
-          name="imageUrl"
           accept="image/*"
-          className="w-full p-3 bg-gray-700 border border-gray-600 rounded"
+          onChange={handleImageUpload}
+          disabled={isUploadingImage}
+          className="w-full p-3 bg-gray-700 border border-gray-600 rounded disabled:opacity-50"
         />
+        {isUploadingImage && (
+          <p className="text-sm text-blue-400 mt-1">Uploading...</p>
+        )}
+        {uploadedImageUrl && (
+          <p className="text-sm text-green-400 mt-1">✓ Image uploadée</p>
+        )}
       </div>
 
       <div>

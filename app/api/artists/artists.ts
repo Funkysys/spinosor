@@ -114,16 +114,14 @@ export const updateArtist = async (
     name?: string;
     bio?: string | null;
     genre?: string | null;
-    imageUrl?: File | null;
+    imageUrl?: string;
     videoUrl?: string | null;
     codePlayer?: string | null;
     urlPlayer?: string | null;
     socialLinks?: { [key: string]: any } | undefined;
   } = {};
 
-  const imageFile = formData.get("imageUrl") as File | null;
-
-  let image = "";
+  const imageUrl = formData.get("imageUrl") as string | null;
 
   if (formData.has("name")) {
     updateData.name = formData.get("name") as string;
@@ -146,61 +144,12 @@ export const updateArtist = async (
     updateData.videoUrl = formData.get("videoUrl") as string | null;
   }
 
-  if (imageFile && imageFile?.size > 0) {
-    if (!actualImage && actualImage !== "") {
-      throw new Error("Actual image not found.");
-    }
-    const publicId = actualImage
-      .replace(/.*\/upload\/(?:v\d+\/)?/, "")
-      .split(".")[0];
-
-    if (!publicId) {
-      console.error("Public ID de l'image non trouvé.");
-    }
-
-    try {
-      const result = await cloudinary.uploader.destroy(publicId);
-      console.log("Résultat de suppression sur Cloudinary :", result);
-    } catch (error) {
-      console.error("Erreur lors de la suppression sur Cloudinary :", error);
-    }
-
-    const base64Data = await imageFile?.arrayBuffer();
-
-    if (!base64Data) {
-      throw new Error("Failed to get array buffer from imageUrl.");
-    }
-
-    const buffer = Buffer.from(base64Data);
-
-    const uploadResult = await new Promise<{ secure_url: string }>(
-      (resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_stream(
-          { folder: "trikcs" },
-          (error, result) => {
-            if (error) {
-              reject(new Error(`Cloudinary Upload Error: ${error.message}`));
-            } else {
-              if (result) {
-                resolve(result);
-              } else {
-                reject(new Error("Cloudinary upload result is undefined"));
-              }
-            }
-          }
-        );
-
-        uploadStream.end(buffer);
-      }
-    );
-
-    if (uploadResult && "secure_url" in uploadResult) {
-      image = uploadResult.secure_url;
-    } else {
-      throw new Error("Upload to Cloudinary failed.");
-    }
-  } else {
-    image = actualImage || "";
+  // Si une URL d'image a été fournie et qu'elle est différente de l'actuelle, l'utiliser
+  if (imageUrl && imageUrl.trim() && imageUrl !== actualImage) {
+    updateData.imageUrl = imageUrl;
+  } else if (actualImage) {
+    // Sinon garder l'image actuelle
+    updateData.imageUrl = actualImage;
   }
 
   if (formData.has("socialLinks")) {
@@ -241,7 +190,7 @@ export const updateArtist = async (
       name: updateData.name,
       bio: updateData.bio,
       genre: updateData.genre,
-      imageUrl: image,
+      imageUrl: updateData.imageUrl,
       videoUrl: updateData.videoUrl,
       codePlayer: updateData.codePlayer,
       urlPlayer: updateData.urlPlayer,
