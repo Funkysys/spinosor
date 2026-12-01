@@ -17,7 +17,7 @@ export const createAlbum = async (formData: FormData) => {
       data: {
         title: title!,
         artistId: artistId!,
-        imageUrl: imageUrl!,
+        imageUrl: imageUrl || null,
         releaseDate: releaseDate ? new Date(releaseDate) : new Date(),
         links: links ? JSON.parse(links) : [],
         slug: title!.toLowerCase().replace(/ /g, "-"),

@@ -41,7 +41,7 @@ export const ArtistBasicInfoForm: React.FC<ArtistBasicInfoFormProps> = ({
 
       // Compresser l'image avant l'upload
       const canvas = document.createElement("canvas");
-      const img = new Image();
+      const img = document.createElement("img");
       img.onload = async () => {
         // Réduire la taille si nécessaire
         let width = img.width;

@@ -28,14 +28,8 @@ export const NewAlbumForm: React.FC<NewAlbumFormProps> = ({
   const [tempLinks, setTempLinks] = useState<Link[]>([]);
 
   const handleAddAlbum = () => {
-    if (
-      !currentAlbum.title ||
-      !currentAlbum.releaseDate ||
-      !currentAlbum.imageUrl
-    ) {
-      alert(
-        "Veuillez remplir tous les champs obligatoires (titre, date, image)",
-      );
+    if (!currentAlbum.title || !currentAlbum.releaseDate) {
+      alert("Veuillez remplir les champs obligatoires (titre, date)");
       return;
     }
 
@@ -118,91 +112,6 @@ export const NewAlbumForm: React.FC<NewAlbumFormProps> = ({
               }
               className="w-full p-2 bg-gray-700 border border-gray-600 rounded"
             />
-          </div>
-
-          <div>
-            <label className="block mb-1 text-sm">Image *</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  // Vérifier la taille du fichier (max 5MB)
-                  if (file.size > 5 * 1024 * 1024) {
-                    alert("L'image est trop grosse (max 5MB). Veuillez la compresser.");
-                    return;
-                  }
-
-                  try {
-                    // Compresser l'image avant l'upload
-                    const canvas = document.createElement("canvas");
-                    const img = new Image();
-                    img.onload = async () => {
-                      // Réduire la taille si nécessaire
-                      let width = img.width;
-                      let height = img.height;
-                      const maxDimension = 1200;
-
-                      if (width > maxDimension || height > maxDimension) {
-                        const ratio = Math.min(maxDimension / width, maxDimension / height);
-                        width = Math.round(width * ratio);
-                        height = Math.round(height * ratio);
-                      }
-
-                      canvas.width = width;
-                      canvas.height = height;
-                      const ctx = canvas.getContext("2d");
-                      ctx?.drawImage(img, 0, 0, width, height);
-
-                      // Convertir en Blob avec compression
-                      canvas.toBlob(
-                        async (blob) => {
-                          if (!blob) {
-                            alert("Erreur lors de la compression de l'image");
-                            return;
-                          }
-
-                          try {
-                            const uploadFormData = new FormData();
-                            uploadFormData.append("file", blob, file.name);
-
-                            const response = await fetch("/api/upload", {
-                              method: "POST",
-                              body: uploadFormData,
-                            });
-
-                            if (!response.ok) {
-                              alert("Erreur lors de l'upload de l'image");
-                              return;
-                            }
-
-                            const data = await response.json();
-                            setCurrentAlbum({ ...currentAlbum, imageUrl: data.url });
-                          } catch (error) {
-                            console.error("Upload error:", error);
-                            alert("Erreur lors de l'upload de l'image");
-                          }
-                        },
-                        "image/jpeg",
-                        0.8 // 80% quality for JPEG
-                      );
-                    };
-                    img.onerror = () => {
-                      alert("Erreur lors du chargement de l'image");
-                    };
-                    img.src = URL.createObjectURL(file);
-                  } catch (error) {
-                    console.error("Image processing error:", error);
-                    alert("Erreur lors du traitement de l'image");
-                  }
-                }
-              }}
-              className="w-full p-2 bg-gray-700 border border-gray-600 rounded"
-            />
-            {currentAlbum.imageUrl && typeof currentAlbum.imageUrl === "string" && (
-              <p className="text-sm text-green-400 mt-1">✓ Image uploadée</p>
-            )}
           </div>
 
           {/* Liens de l'album */}
