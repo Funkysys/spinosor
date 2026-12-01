@@ -150,6 +150,49 @@ const ArtistEditPage: React.FC = () => {
     }
   }, [artistId]);
 
+  // Fonction pour compresser une image
+  const compressImage = (file: File): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = document.createElement("img");
+        img.src = event.target?.result as string;
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let width = img.width;
+          let height = img.height;
+          const maxDimension = 1200;
+
+          if (width > maxDimension || height > maxDimension) {
+            const ratio = Math.min(maxDimension / width, maxDimension / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx?.drawImage(img, 0, 0, width, height);
+
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                resolve(blob);
+              } else {
+                reject(new Error("Compression failed"));
+              }
+            },
+            "image/jpeg",
+            0.8
+          );
+        };
+        img.onerror = () => reject(new Error("Image load failed"));
+      };
+      reader.onerror = () => reject(new Error("File read failed"));
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!artist) return;
@@ -236,8 +279,11 @@ const ArtistEditPage: React.FC = () => {
         if (album.imageUrl && typeof album.imageUrl === "object" && "size" in album.imageUrl) {
           const file = album.imageUrl as File;
           try {
+            // Compresser l'image avant upload
+            const compressedBlob = await compressImage(file);
+            
             const uploadFormData = new FormData();
-            uploadFormData.append("file", file);
+            uploadFormData.append("file", compressedBlob, file.name);
 
             const uploadResponse = await fetch("/api/upload", {
               method: "POST",
